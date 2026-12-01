@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../public/js/*.js';
+
+/*
+ * DARK THEME - palette in one place:
+ *   page background  #0e1712 -> #121c16 -> #1a1511   (see `body` below)
+ *   card surface     #16211a                           (see `.bg-white` below)
+ *   main text        #e6eee3   (--color-ink)           muted text #9cab9c
+ * To make it lighter/darker, change these values.
+ */
+@theme {
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', ui-sans-serif, sans-serif;
+
+    --color-ink: #e6eee3;      /* main text (soft light on dark) */
+    --color-choco: #5b3a29;    /* chocolate */
+    --color-paper: #223329;    /* hover / inset surface */
+    --color-line: #2f4337;     /* borders */
+    --color-muted: #9cab9c;    /* secondary text */
+    --color-sea: #3a9a63;      /* green: links, primary accents, in transit */
+    --color-leaf: #6cbf3e;
+    --color-signal: #e0a400;
+    --color-alarm: #e5564a;
+    --color-ok: #59b02e;       /* delivered */
+}
+
+:root { color-scheme: dark; }
+
+/* Cards were written as bg-white: in the dark theme they become the card surface. */
+@layer utilities {
+    .bg-white { background-color: #16211a; }
+    .bg-white\/85 { background-color: rgb(22 33 26 / .88); }
+    .bg-ink { background-color: #5b3a29; }              /* buttons: chocolate (hover turns green) */
+    .border-ink { border-color: #6b7f70; }
+}
+
+/* green -> chocolate gradient (sidebar, login panel); dark page background */
+.brand-gradient { background: linear-gradient(100deg, #0f3d22 0%, #1f5a38 40%, #4a3224 80%, #33200f 100%); }
+body { background: linear-gradient(180deg, #0e1712 0%, #121c16 50%, #1a1511 100%) fixed; }
+
+/* form controls */
+input, select, textarea { background-color: rgb(0 0 0 / .25); }
+option { background-color: #16211a; color: #e6eee3; }
+input:-webkit-autofill, input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #16211a inset; -webkit-text-fill-color: #e6eee3; caret-color: #e6eee3;
+}
+
+/* pagination (framework view uses light-gray utilities) */
+nav[role="navigation"] a, nav[role="navigation"] span { background-color: #16211a; color: #cfd9cf; border-color: #2f4337; }
+nav[role="navigation"] a:hover { background-color: #223329; }
+nav[role="navigation"] [aria-current="page"] > span { background-color: #2f4337; color: #fff; }
+nav[role="navigation"] p { color: #9cab9c; }
+
+/* ---- live map: vehicle icons ---- */
+.ship { background: none; border: 0; transition: transform 2.8s linear; }
+.leaflet-zoom-anim .ship { transition: none; }
+.rot { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; transition: transform 2.8s linear; }
+.rot svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.leaflet-zoom-anim .rot { transition: none; }
+.mode-ico svg { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
+
+/* ---- Leaflet in the dark theme: dimmed tiles, dark controls and popups ---- */
+.leaflet-container { background: #0f1a14; font-family: inherit; }
+.leaflet-tile-pane { filter: brightness(.74) saturate(.85) contrast(1.05); }
+.leaflet-bar a, .leaflet-bar a:hover, .leaflet-control-layers, .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #16211a; color: #e6eee3; }
+.leaflet-bar a { border-bottom-color: #2f4337; }
+.leaflet-bar a:hover { background: #223329; }
+.leaflet-bar, .leaflet-control-layers { border: 1px solid #2f4337; box-shadow: none; }
+.leaflet-control-layers-toggle { filter: invert(1) brightness(1.15); }
+.leaflet-control-layers-expanded { color: #e6eee3; }
+.leaflet-popup-content a { color: #7fd0a0; }
+.leaflet-container .leaflet-control-attribution { background: rgb(15 26 20 / .78); color: #b7c4b7; }
+.leaflet-container .leaflet-control-attribution a { color: #7fd0a0; }
+
+/* legend + location labels */
+.map-legend { background: rgb(22 33 26 / .94); border: 1px solid #2f4337; padding: 6px 9px; font-size: 12px; line-height: 1.7; color: #e6eee3; }
+.map-legend svg { display: inline-block; width: 18px; height: 18px; vertical-align: middle; }  /* Tailwind makes svg block by default */
+.map-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 3px 0 6px; }
+.leaflet-tooltip.loc-label { display: none; background: rgb(22 33 26 / .94); border: 1px solid #2f4337; color: #e6eee3; font-size: 11px; padding: 1px 5px; box-shadow: none; }
+.labels-on .leaflet-tooltip.loc-label { display: block; }
+.leaflet-tooltip.loc-label2 { background: rgb(22 33 26 / .95); border: 1px solid #6b7f70; color: #e6eee3; font-size: 12px; font-weight: 600; box-shadow: none; }
+.leaflet-tooltip.loc-label::before, .leaflet-tooltip.loc-label2::before { display: none; }
