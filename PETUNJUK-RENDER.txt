@@ -1,0 +1,35 @@
+PASANG CARGOTRACE DI RENDER (GRATIS)
+====================================
+
+A. Salin file ke project
+   1. Ekstrak zip ini.
+   2. Copy 3 hal ini ke D:\laragon\www\cargotrace (folder project ASLI, yang terhubung ke GitHub):
+        - file  Dockerfile
+        - file  .dockerignore
+        - folder docker   (isinya start.sh)
+
+B. Kirim ke GitHub (terminal Laragon, di folder project)
+        git add .
+        git commit -m "tambah Dockerfile untuk Render"
+        git push
+
+C. Buat layanan di Render
+   1. Buka https://render.com lalu daftar / masuk dengan akun GitHub.
+   2. Klik New  ->  Web Service  ->  pilih repository CargoTrace.
+   3. Isian:
+        Language       : Docker
+        Branch         : main
+        Instance Type  : Free
+   4. Klik Create Web Service. Tunggu build selesai (beberapa menit).
+   5. Link website muncul di bagian atas, bentuknya  https://nama-kamu.onrender.com
+
+D. Tes
+   Buka link tadi, login dengan tombol demo Admin / Operator / Customer.
+
+CATATAN PENTING
+ - Layanan gratis TIDUR setelah 15 menit tidak dibuka. Pembukaan pertama bisa
+   sampai sekitar 1 menit. Buka linknya beberapa menit sebelum dosen memeriksa.
+ - Database memakai SQLite di dalam layanan dan diisi ulang otomatis (migrate --seed)
+   setiap layanan dinyalakan. Akun yang didaftarkan lewat halaman Daftar akan hilang
+   saat layanan restart. Akun demo dan data shipment contoh akan muncul lagi.
+ - Jangan upload file .env ke GitHub. File ini sudah dikecualikan di .dockerignore.
