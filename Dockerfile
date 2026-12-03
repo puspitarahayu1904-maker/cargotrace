@@ -11,7 +11,7 @@ FROM php:8.3-cli
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libzip-dev libsqlite3-dev libonig-dev libicu-dev \
-       && docker-php-ext-install pdo_sqlite pdo_mysql mbstring zip bcmath intl pcntl \
+          && docker-php-ext-install pdo_sqlite pdo_mysql mbstring zip bcmath intl pcntl \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -34,8 +34,6 @@ RUN sed -i 's/\r$//' docker/start.sh && chmod +x docker/start.sh
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
-    DB_CONNECTION=sqlite \
-    DB_DATABASE=/var/www/html/database/database.sqlite \
     LOG_CHANNEL=stderr \
     PHP_CLI_SERVER_WORKERS=4
 
