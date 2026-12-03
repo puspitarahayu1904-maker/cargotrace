@@ -1,3 +1,13 @@
+---
+title: CargoTrace
+emoji: 🚢
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # CargoTrace - Global Shipment Visibility & Tracking Platform
 
 A Laravel web application and REST API for tracking international cargo shipments: lifecycle and status rules,

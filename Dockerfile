@@ -27,17 +27,25 @@ COPY . .
 COPY --from=assets /app/public/build ./public/build
 RUN composer dump-autoload --optimize --no-scripts
 
-# Render memakai HTTPS di depan aplikasi: beri tahu Laravel supaya link tidak jadi http
+# Hosting memakai HTTPS di depan aplikasi: beri tahu Laravel supaya link tidak jadi http
 RUN sed -i "1s|<?php|<?php if ((\$_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') { \$_SERVER['HTTPS'] = 'on'; }|" public/index.php
 
 RUN sed -i 's/\r$//' docker/start.sh && chmod +x docker/start.sh
+
+# Jalankan sebagai pengguna biasa (Hugging Face memakai user ID 1000)
+RUN useradd -m -u 1000 app \
+    && mkdir -p database bootstrap/cache storage/logs \
+       storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    && chown -R app:app /var/www/html
+USER app
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
     DB_CONNECTION=sqlite \
     DB_DATABASE=/var/www/html/database/database.sqlite \
     LOG_CHANNEL=stderr \
-    PHP_CLI_SERVER_WORKERS=4
+    PHP_CLI_SERVER_WORKERS=4 \
+    PORT=7860
 
-EXPOSE 10000
+EXPOSE 7860
 CMD ["sh", "docker/start.sh"]
