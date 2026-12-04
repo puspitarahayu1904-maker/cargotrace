@@ -36,6 +36,8 @@ class ReportController extends Controller
 
     public function export(Request $r, EtaService $eta): StreamedResponse
     {
+        abort_unless(in_array(auth()->user()->role, ['admin', 'operator'], true), 403);
+        
         $f = $this->filters($r);
         $query = $this->base($r, $f)->with(['carrier', 'origin', 'destination', 'customer']);
         $name = 'cargotrace-report-' . now()->format('Ymd-His') . '.csv';

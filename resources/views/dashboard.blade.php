@@ -40,6 +40,7 @@
 </p>
 
 {{-- Reports shortcut --}}
+@if(auth()->user()->isStaff())
 <section class="mt-5 bg-white p-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -52,6 +53,7 @@
         </div>
     </div>
 </section>
+@endif
 
 {{-- Live world map --}}
 <section class="mt-5">

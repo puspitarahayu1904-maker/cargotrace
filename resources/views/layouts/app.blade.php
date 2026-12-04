@@ -26,9 +26,10 @@
                 'icon' => 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'])
             @include('partials.nav-link', ['href' => route('shipments.index'), 'label' => __('Shipments'), 'active' => request()->routeIs('shipments.index', 'shipments.show', 'shipments.edit'),
                 'icon' => 'M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8'])
+                @if(auth()->user()->isStaff())
             @include('partials.nav-link', ['href' => route('reports.index'), 'label' => __('Reports'), 'active' => request()->routeIs('reports.*'),
                 'icon' => 'M4 20V10M10 20V4M16 20v-7M22 20H2'])
-            @if(auth()->user()->isStaff())
+                
                 @include('partials.nav-link', ['href' => route('shipments.create'), 'label' => __('New shipment'), 'active' => request()->routeIs('shipments.create'),
                     'icon' => 'M12 5v14M5 12h14'])
             @endif
