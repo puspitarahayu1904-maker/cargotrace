@@ -118,20 +118,29 @@ class RegistrationAndReportTest extends TestCase
             ->assertSee($s1->shipment_number)->assertSee($s2->shipment_number);
     }
 
-    public function test_csv_export_is_scoped_and_has_header(): void
+       public function test_csv_export_is_forbidden_for_customer(): void
+    {
+        $a = User::factory()->create(['role' => 'customer']);
+        $this->shipmentFor($a);
+
+        $this->actingAs($a)->get('/reports/export')->assertForbidden();
+    }
+
+    public function test_csv_export_for_staff_has_header_and_all_shipments(): void
     {
         $a = User::factory()->create(['role' => 'customer']);
         $b = User::factory()->create(['role' => 'customer']);
-        $mine = $this->shipmentFor($a);
-        $theirs = $this->shipmentFor($b);
+        $first = $this->shipmentFor($a);
+        $second = $this->shipmentFor($b);
+        $staff = User::factory()->create(['role' => 'operator']);
 
-        $res = $this->actingAs($a)->get('/reports/export');
+        $res = $this->actingAs($staff)->get('/reports/export');
         $res->assertOk();
         $this->assertStringContainsString('text/csv', $res->headers->get('Content-Type'));
         $csv = $res->streamedContent();
         $this->assertStringContainsString('Shipment number', $csv);
-        $this->assertStringContainsString($mine->shipment_number, $csv);
-        $this->assertStringNotContainsString($theirs->shipment_number, $csv);
+        $this->assertStringContainsString($first->shipment_number, $csv);
+        $this->assertStringContainsString($second->shipment_number, $csv);
     }
 
     public function test_report_filter_by_status_and_date_validation(): void

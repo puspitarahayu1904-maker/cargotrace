@@ -366,6 +366,7 @@
   "No shipments yet.": "Belum ada shipment.",
   "Once an operator creates a shipment for your account, it will appear here with its status, ETA, timeline and route on the map.": "Setelah operator membuat shipment untuk akunmu, shipment itu akan muncul di sini lengkap dengan status, ETA, timeline, dan rute di peta.",
   "Reports": "Laporan",
+  "Delay reason": "Alasan keterlambatan",
   "Open report": "Buka laporan",
   "Download CSV": "Unduh CSV",
   "Print / save as PDF": "Cetak / simpan PDF",
