@@ -48,8 +48,10 @@
             <p class="text-sm text-muted">{{ __('Summarise shipments by status, carrier and delay, then download the CSV or print the report.') }}</p>
         </div>
         <div class="flex gap-2 text-sm">
-            <a href="{{ route('reports.index') }}" class="bg-sea px-4 py-2 text-white">{{ __('Open report') }}</a>
+@if(auth()->user()->isStaff())
+        <a href="{{ route('reports.index') }}" class="bg-sea px-4 py-2 text-white">{{ __('Open report') }}</a>
             <a href="{{ route('reports.export') }}" class="border border-line px-4 py-2">{{ __('Download CSV') }}</a>
+@endif
         </div>
     </div>
 </section>

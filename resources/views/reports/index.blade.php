@@ -94,7 +94,7 @@
         <thead class="border-b border-line text-xs text-muted">
         <tr>
             <th class="p-3">{{ __('Shipment') }}</th><th class="p-3">{{ __('Route') }}</th><th class="p-3">{{ __('Carrier') }}</th>
-            <th class="p-3">{{ __('Status') }}</th><th class="p-3">{{ __('Expected arrival') }}</th><th class="p-3">{{ __('ETA') }}</th><th class="p-3">{{ __('Delay') }}</th>
+            <th class="p-3">{{ __('Status') }}</th><th class="p-3">{{ __('Expected arrival') }}</th><th class="p-3">{{ __('ETA') }}</th><th class="p-3">{{ __('Delay') }}</th><th class="p-3">{{ __('Delay reason') }}</th>
         </tr>
         </thead>
         <tbody>
@@ -108,9 +108,10 @@
                 <td class="p-3 tabular-nums">{{ $s->expected_arrival_at->translatedFormat('d M Y H:i') }}</td>
                 <td class="p-3 tabular-nums">{{ $s->estimated_arrival_at?->translatedFormat('d M Y H:i') }}</td>
                 <td class="p-3">@include('partials.delay', ['severity' => $a['severity'], 'hours' => $a['delay_hours']])</td>
+                <td class="p-3 text-xs text-muted">{{ $a['delayed'] ? $a['reason'] : '-' }}</td>
             </tr>
         @empty
-            <tr><td colspan="7" class="p-6 text-center text-muted">{{ __('No shipments match your filters.') }}</td></tr>
+            <tr><td colspan="8" class="p-6 text-center text-muted">{{ __('No shipments match your filters.') }}</td></tr>
         @endforelse
         </tbody>
     </table>

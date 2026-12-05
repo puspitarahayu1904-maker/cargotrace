@@ -89,22 +89,19 @@ class RegistrationAndReportTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'customer']))->get('/register')->assertRedirect();
     }
 
-    // ---------------- reports ----------------
+   // ---------------- reports ----------------
     public function test_reports_require_login(): void
     {
         $this->get('/reports')->assertRedirect('/login');
         $this->get('/reports/export')->assertRedirect('/login');
     }
 
-    public function test_customer_report_only_contains_own_shipments(): void
+    public function test_customer_cannot_open_the_report_page(): void
     {
         $a = User::factory()->create(['role' => 'customer']);
-        $b = User::factory()->create(['role' => 'customer']);
-        $mine = $this->shipmentFor($a);
-        $theirs = $this->shipmentFor($b);
+        $this->shipmentFor($a);
 
-        $this->actingAs($a)->get('/reports')->assertOk()
-            ->assertSee($mine->shipment_number)->assertDontSee($theirs->shipment_number);
+        $this->actingAs($a)->get('/reports')->assertForbidden();
     }
 
     public function test_staff_report_contains_all_shipments(): void
@@ -115,10 +112,10 @@ class RegistrationAndReportTest extends TestCase
         $s2 = $this->shipmentFor($b);
 
         $this->actingAs(User::factory()->create(['role' => 'operator']))->get('/reports')->assertOk()
-            ->assertSee($s1->shipment_number)->assertSee($s2->shipment_number);
+            ->assertSee($s1->shipment_number)->assertSee($s2->shipment_number)->assertSee('Delay reason');
     }
 
-       public function test_csv_export_is_forbidden_for_customer(): void
+    public function test_csv_export_is_forbidden_for_customer(): void
     {
         $a = User::factory()->create(['role' => 'customer']);
         $this->shipmentFor($a);
@@ -139,6 +136,7 @@ class RegistrationAndReportTest extends TestCase
         $this->assertStringContainsString('text/csv', $res->headers->get('Content-Type'));
         $csv = $res->streamedContent();
         $this->assertStringContainsString('Shipment number', $csv);
+        $this->assertStringContainsString('Delay reason', $csv);
         $this->assertStringContainsString($first->shipment_number, $csv);
         $this->assertStringContainsString($second->shipment_number, $csv);
     }
@@ -147,11 +145,12 @@ class RegistrationAndReportTest extends TestCase
     {
         $a = User::factory()->create(['role' => 'customer']);
         $s = $this->shipmentFor($a);
+        $staff = User::factory()->create(['role' => 'operator']);
 
-        $this->actingAs($a)->get('/reports?status=DELIVERED')->assertOk()->assertDontSee($s->shipment_number);
-        $this->actingAs($a)->get('/reports?status=CREATED')->assertOk()->assertSee($s->shipment_number);
-        $this->actingAs($a)->get('/reports?from=2026-02-01&to=2026-01-01')->assertSessionHasErrors('to');
-        $this->actingAs($a)->get('/reports?status=HACKED')->assertSessionHasErrors('status');
+        $this->actingAs($staff)->get('/reports?status=DELIVERED')->assertOk()->assertDontSee($s->shipment_number);
+        $this->actingAs($staff)->get('/reports?status=CREATED')->assertOk()->assertSee($s->shipment_number);
+        $this->actingAs($staff)->get('/reports?from=2026-02-01&to=2026-01-01')->assertSessionHasErrors('to');
+        $this->actingAs($staff)->get('/reports?status=HACKED')->assertSessionHasErrors('status');
     }
 
     public function test_csv_cells_cannot_inject_formulas(): void

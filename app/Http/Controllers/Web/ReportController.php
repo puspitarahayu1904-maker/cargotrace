@@ -21,6 +21,7 @@ class ReportController extends Controller
 
     public function index(Request $r, EtaService $eta)
     {
+                abort_unless(in_array(auth()->user()->role, ['admin', 'operator'], true), 403);
         $f = $this->filters($r);
         $base = $this->base($r, $f);
 
@@ -37,7 +38,7 @@ class ReportController extends Controller
     public function export(Request $r, EtaService $eta): StreamedResponse
     {
         abort_unless(in_array(auth()->user()->role, ['admin', 'operator'], true), 403);
-        
+
         $f = $this->filters($r);
         $query = $this->base($r, $f)->with(['carrier', 'origin', 'destination', 'customer']);
         $name = 'cargotrace-report-' . now()->format('Ymd-His') . '.csv';
@@ -46,7 +47,7 @@ class ReportController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM so Excel opens accents correctly
             fputcsv($out, ['Shipment number', 'Customer', 'Company', 'Carrier', 'Origin', 'Destination', 'Cargo type', 'Weight (kg)',
-                'Volume (cbm)', 'Status', 'Expected departure', 'Expected arrival', 'Estimated arrival', 'Delivered at', 'Delay (hours)', 'Delay severity']);
+                'Volume (cbm)', 'Status', 'Expected departure', 'Expected arrival', 'Estimated arrival', 'Delivered at', 'Delay (hours)', 'Delay severity', 'Delay reason']);
 
             // chunkById needs a clean ordering, the report is exported oldest -> newest by id
             $query->reorder()->chunkById(200, function ($chunk) use ($out, $eta) {
@@ -55,10 +56,11 @@ class ReportController extends Controller
                     fputcsv($out, array_map([$this, 'csvSafe'], [
                         $s->shipment_number, $s->customer?->name, $s->customer?->company, $s->carrier?->name,
                         $s->origin?->name, $s->destination?->name, $s->cargo_type, $s->weight_kg, $s->volume_cbm, $s->status,
-                        $s->expected_departure_at?->format('Y-m-d H:i'), $s->expected_arrival_at?->format('Y-m-d H:i'),
+                                      $s->expected_departure_at?->format('Y-m-d H:i'), $s->expected_arrival_at?->format('Y-m-d H:i'),
                         $s->estimated_arrival_at?->format('Y-m-d H:i'), $s->delivered_at?->format('Y-m-d H:i'),
-                        $a['delay_hours'], $a['severity'] ?? '',
-                    ]));
+                        $a['delay_hours'], $a['severity'] ?? '', $a['delayed'] ? $a['reason'] : '',
+
+                        ]));
                 }
             });
             fclose($out);
